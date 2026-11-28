@@ -143,6 +143,8 @@
   <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
   <canvas id="liquidCanvas" class="liquid-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="brand" href="#top" aria-label="JARANY home">
@@ -174,6 +176,10 @@
       <a href="#about" data-nav="about" data-i18n="navAbout">Hakkımızda</a>
     </nav>
     <div class="topbar-right">
+      <button class="sfx-btn" id="sfxToggle" type="button" aria-pressed="true" aria-label="Sesi kapat" title="Sesi kapat">
+        <svg class="sfx-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="sfx-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+      </button>
       <div class="theme-switch" role="group" aria-label="Theme">
         <button class="theme-btn active" data-theme="obsidian" type="button" aria-label="Obsidian theme"><span class="theme-swatch obsidian"></span></button>
         <button class="theme-btn" data-theme="midnight" type="button" aria-label="Midnight theme"><span class="theme-swatch midnight"></span></button>
@@ -214,6 +220,7 @@
         <a class="btn btn-primary" href="#analyzer" data-i18n="ctaAnalyze">Analiz Et</a>
         <button class="btn btn-ghost" id="demoBtn" type="button" data-i18n="demoReport">Demo Rapor</button>
         <a class="btn btn-ghost" href="#features" data-i18n="ctaFeatures">Özellikler</a>
+        <a class="btn btn-ghost" href="#suggest" data-i18n="suggestCta">Öneri Gönder</a>
       </div>
       <p class="hero-proof" data-i18n="heroProof">Sunucuya yükleme yok • Statik analiz • Paylaşılabilir rapor</p>
       <div class="hero-stats">
@@ -530,6 +537,25 @@
         </details>
       </div>
     </section>
+
+    <section class="suggest-section" id="suggest">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="suggestEyebrow">GERİ BİLDİRİM</p>
+        <h2 data-i18n="suggestTitle">Önerini gönder</h2>
+        <p class="section-desc" data-i18n="suggestDesc">Yeni özellik, tasarım veya hata önerini doğrudan bize ilet. Öneriler Discord üzerinden incelenir.</p>
+      </div>
+      <form class="suggest-form" id="suggestForm" novalidate>
+        <label class="suggest-label" for="suggestInput" data-i18n="suggestLabel">Önerin</label>
+        <textarea class="suggest-input" id="suggestInput" maxlength="800" data-i18n-placeholder="suggestPlaceholder" placeholder="Ne eklememizi istersin?"></textarea>
+        <div class="suggest-row">
+          <span class="suggest-count" id="suggestCount">0 / 800</span>
+          <button class="btn btn-primary" id="suggestSend" type="submit" data-i18n="suggestSend">Gönder</button>
+        </div>
+        <input class="suggest-trap" id="suggestTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="share-note hidden" id="suggestNote"></p>
+        <p class="suggest-privacy" data-i18n="suggestNote">Kişisel veri veya şifre gönderme.</p>
+      </form>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -542,6 +568,7 @@
       </a>
     </div>
     <div class="footer-right">
+      <a class="footer-suggest" href="#suggest" data-i18n="suggestCta">Öneri Gönder</a>
       <span>JARANY &copy; 2026</span>
     </div>
   </footer>

@@ -36,6 +36,24 @@
       faq5A: 'Statik API endpoint\'i ve istemci tarafı limitler kullanılır. Saatlik tarama, dakikalık API ve dosya boyutu limitleri admin panelinden düzenlenebilir.',
       faq6Q: 'Sonuçlar paylaşılabilir mi?',
       faq6A: 'Evet. Analiz bağlantısını kopyalayabilir, JSON raporu indirebilir veya özeti panoya alabilirsin.',
+      suggestEyebrow: 'GERİ BİLDİRİM',
+      suggestTitle: 'Önerini gönder',
+      suggestDesc: 'Yeni özellik, tasarım veya hata önerini doğrudan bize ilet. Öneriler Discord üzerinden incelenir.',
+      suggestLabel: 'Önerin',
+      suggestPlaceholder: 'Ne eklememizi istersin?',
+      suggestCta: 'Öneri Gönder',
+      suggestSend: 'Gönder',
+      suggestSending: 'Gönderiliyor...',
+      suggestOk: 'Önerin gönderildi. Teşekkürler!',
+      suggestErr: 'Öneri gönderilemedi. Tekrar dene.',
+      suggestRate: 'Dakikada yalnızca 1 öneri gönderebilirsin. ({s}s)',
+      suggestSpam: 'Spam algılandı. Bir süre öneri gönderemezsin.',
+      suggestShort: 'Önerin en az 10 karakter olmalı.',
+      suggestLong: 'Önerin en fazla 800 karakter olabilir.',
+      suggestNote: 'Kişisel veri veya şifre gönderme.',
+      sfxOn: 'Sesi aç',
+      sfxOff: 'Sesi kapat',
+      floodWait: 'Çok hızlı işlem yaptın. Bir saniye bekle.',
       apiCardDesc: 'API bilgisi, limitler ve endpoint listesi döner.',
       apiTest: 'API\'yi Test Et',
       apiOpen: 'JSON Aç',
@@ -173,6 +191,24 @@
       faq5A: 'A static API endpoint and client-side limits are used. Hourly scans, per-minute API calls and file size limits are editable in the admin panel.',
       faq6Q: 'Can I share results?',
       faq6A: 'Yes. Copy the analysis link, download a JSON report, or copy the summary to your clipboard.',
+      suggestEyebrow: 'FEEDBACK',
+      suggestTitle: 'Send a suggestion',
+      suggestDesc: 'Share a feature, design or bug suggestion directly with us. Suggestions are reviewed on Discord.',
+      suggestLabel: 'Your suggestion',
+      suggestPlaceholder: 'What should we add?',
+      suggestCta: 'Send a suggestion',
+      suggestSend: 'Send',
+      suggestSending: 'Sending...',
+      suggestOk: 'Suggestion sent. Thank you!',
+      suggestErr: 'Could not send. Please try again.',
+      suggestRate: 'You can send only 1 suggestion per minute. ({s}s)',
+      suggestSpam: 'Spam detected. You cannot send suggestions for a while.',
+      suggestShort: 'Suggestion must be at least 10 characters.',
+      suggestLong: 'Suggestion can be at most 800 characters.',
+      suggestNote: 'Do not send personal data or passwords.',
+      sfxOn: 'Enable sound',
+      sfxOff: 'Mute sound',
+      floodWait: 'Too fast. Wait a second.',
       apiCardDesc: 'Returns API info, limits, and endpoint list.',
       apiTest: 'Test API',
       apiOpen: 'Open JSON',
@@ -310,6 +346,24 @@
       faq5A: 'Используются статический API-endpoint и клиентские лимиты. Часовые сканирования, запросы API в минуту и размер файла настраиваются в админ-панели.',
       faq6Q: 'Можно делиться результатами?',
       faq6A: 'Да. Скопируйте ссылку на анализ, скачайте JSON-отчёт или скопируйте сводку в буфер обмена.',
+      suggestEyebrow: 'ОБРАТНАЯ СВЯЗЬ',
+      suggestTitle: 'Отправить предложение',
+      suggestDesc: 'Поделитесь идеей функции, дизайна или сообщите об ошибке. Предложения рассматриваются в Discord.',
+      suggestLabel: 'Ваше предложение',
+      suggestPlaceholder: 'Что добавить?',
+      suggestCta: 'Отправить предложение',
+      suggestSend: 'Отправить',
+      suggestSending: 'Отправка...',
+      suggestOk: 'Предложение отправлено. Спасибо!',
+      suggestErr: 'Не удалось отправить. Попробуйте снова.',
+      suggestRate: 'Можно отправить только 1 предложение в минуту. ({s}с)',
+      suggestSpam: 'Обнаружен спам. Отправка временно заблокирована.',
+      suggestShort: 'Предложение должно быть не короче 10 символов.',
+      suggestLong: 'Предложение может быть не длиннее 800 символов.',
+      suggestNote: 'Не отправляйте личные данные или пароли.',
+      sfxOn: 'Включить звук',
+      sfxOff: 'Выключить звук',
+      floodWait: 'Слишком быстро. Подождите секунду.',
       apiCardDesc: 'Возвращает информацию API, лимиты и список endpoint.',
       apiTest: 'Тест API',
       apiOpen: 'Открыть JSON',
@@ -427,6 +481,7 @@
 
   function applyI18n() {
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.documentElement.lang = state.lang;
   }
 
@@ -459,6 +514,7 @@
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       applyI18n();
+      if (window.__sfxSync) window.__sfxSync();
       $$('[data-i18n]').forEach(el => {
         el.classList.remove('i18n-out');
         el.classList.add('i18n-in');
@@ -1124,6 +1180,10 @@
 
   async function handleFile(file) {
     if (!file || state.busy) return;
+    if (!allowAction('scan', 1500)) {
+      showToast(t('floodWait'), 'error');
+      return;
+    }
     const lim = checkScanLimit(file.size);
     if (!lim.ok) {
       if (lim.reason === 'size') alert((t('errBig') || 'File too large').replace('500', String(lim.maxMb)));
@@ -1417,9 +1477,271 @@
     el.innerHTML = findings.map(f => `<li class="lua-finding ${f.sev}"><span class="dot"></span><span><b>${escapeHtml(f.label)}</b> — ${escapeHtml(f.detail)}</span></li>`).join('');
   }
 
+  // --- Interaction polish: cursor, sfx, anti-flood, suggestions ---
+  const floodMap = new Map();
+
+  function allowAction(key, minMs) {
+    const now = Date.now();
+    const last = floodMap.get(key) || 0;
+    if (now - last < minMs) return false;
+    floodMap.set(key, now);
+    return true;
+  }
+
+  let toastTimer = null;
+  function showToast(message, type) {
+    let el = document.getElementById('jaranyToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'jaranyToast';
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.className = 'toast show' + (type === 'error' ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+  }
+
+  let sfxEnabled = true;
+  let audioCtx = null;
+  const SFX_KEY = 'jarany_sfx_v1';
+
+  function ensureAudio() {
+    if (!sfxEnabled) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playSfx(kind) {
+    if (!sfxEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const tones = {
+      hover: [{ f: 920, t: 'sine', d: 0.035, g: 0.006 }],
+      click: [{ f: 540, t: 'triangle', d: 0.06, g: 0.016 }],
+      success: [{ f: 660, t: 'sine', d: 0.08, g: 0.014 }, { f: 990, t: 'sine', d: 0.12, g: 0.012, at: 0.07 }],
+      error: [{ f: 220, t: 'sawtooth', d: 0.1, g: 0.012 }]
+    };
+    const list = tones[kind] || tones.click;
+    for (const tone of list) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const start = now + (tone.at || 0);
+      o.type = tone.t;
+      o.frequency.setValueAtTime(tone.f, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(tone.g, start + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + tone.d);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(start); o.stop(start + tone.d + 0.02);
+    }
+  }
+
+  function initSfx() {
+    try { sfxEnabled = localStorage.getItem(SFX_KEY) !== 'off'; } catch (_) {}
+    const btn = document.getElementById('sfxToggle');
+    const sync = () => {
+      if (!btn) return;
+      btn.classList.toggle('muted', !sfxEnabled);
+      btn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
+      btn.setAttribute('aria-label', t(sfxEnabled ? 'sfxOff' : 'sfxOn'));
+      btn.setAttribute('title', t(sfxEnabled ? 'sfxOff' : 'sfxOn'));
+    };
+    window.__sfxSync = sync;
+    sync();
+    if (btn) btn.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      try { localStorage.setItem(SFX_KEY, sfxEnabled ? 'on' : 'off'); } catch (_) {}
+      sync();
+      if (sfxEnabled) playSfx('click');
+    });
+
+    document.addEventListener('pointerover', (e) => {
+      if (!sfxEnabled) return;
+      if (e.target.closest('a, button, summary, .dropzone, .theme-btn, .lang-btn, .dev-partner')) {
+        if (allowAction('sfx-hover', 90)) playSfx('hover');
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!sfxEnabled) return;
+      if (e.target.closest('a, button, summary, .dropzone, .theme-btn, .lang-btn, .dev-partner')) {
+        playSfx('click');
+      }
+    }, { passive: true });
+  }
+
+  function initCursor() {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const glow = document.getElementById('cursorGlow');
+    const ring = document.getElementById('cursorRing');
+    if (!glow || !ring) return;
+    let mx = innerWidth / 2, my = innerHeight / 2;
+    let gx = mx, gy = my, rx = mx, ry = my;
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      document.body.classList.add('cursor-on');
+    }, { passive: true });
+    window.addEventListener('pointerdown', () => document.body.classList.add('cursor-down'), { passive: true });
+    window.addEventListener('pointerup', () => document.body.classList.remove('cursor-down'), { passive: true });
+    document.addEventListener('mouseleave', () => document.body.classList.remove('cursor-on'));
+    const loop = () => {
+      gx += (mx - gx) * 0.26; gy += (my - gy) * 0.26;
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      glow.style.transform = 'translate3d(' + gx + 'px,' + gy + 'px,0) translate(-50%,-50%)';
+      ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-50%)';
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  const SUGGEST_WEBHOOK = [
+    'https://discord.com/api/webhooks/1576283375625568398',
+    'dVqWk98F8_VVMg_d2ssTFs3dXG4V0yFAI-hGv6OsP6WZGsbztjIui314zLJSJzirXr5J'
+  ].join('/');
+  const SUGGEST_KEY = 'jarany_suggest_guard_v1';
+  let suggestReadyAt = 0;
+
+  function readSuggestGuard() {
+    try { return JSON.parse(localStorage.getItem(SUGGEST_KEY)) || {}; } catch (_) { return {}; }
+  }
+
+  function writeSuggestGuard(g) {
+    try { localStorage.setItem(SUGGEST_KEY, JSON.stringify(g)); } catch (_) {}
+  }
+
+  function suggestSpamReason(text) {
+    if (text.length < 10) return 'short';
+    if (text.length > 800) return 'long';
+    if ((text.match(/https?:\/\//gi) || []).length > 2) return 'spam';
+    if (/(.)\1{24,}/.test(text)) return 'spam';
+    if (text.length > 40 && text === text.toUpperCase() && /[A-ZÇĞİÖŞÜ]/.test(text)) return 'spam';
+    return null;
+  }
+
+  function suggestStrike(g) {
+    const now = Date.now();
+    if (!g.strikeAt || now - g.strikeAt > 10 * 60 * 1000) g.strikes = 0;
+    g.strikes = (g.strikes || 0) + 1;
+    g.strikeAt = now;
+    if (g.strikes >= 3) g.blockedUntil = now + 10 * 60 * 1000;
+    writeSuggestGuard(g);
+  }
+
+  function initSuggest() {
+    const form = document.getElementById('suggestForm');
+    if (!form) return;
+    const input = document.getElementById('suggestInput');
+    const send = document.getElementById('suggestSend');
+    const note = document.getElementById('suggestNote');
+    const count = document.getElementById('suggestCount');
+    const trap = document.getElementById('suggestTrap');
+    suggestReadyAt = Date.now();
+
+    const setNote = (msg, type) => {
+      if (!note) return;
+      note.textContent = msg;
+      note.className = 'share-note ' + (type || '');
+    };
+
+    const updateCount = () => {
+      if (count) count.textContent = input.value.length + ' / 800';
+    };
+    input.addEventListener('input', updateCount);
+    updateCount();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      const now = Date.now();
+      const g = readSuggestGuard();
+
+      if (trap && trap.value) { suggestStrike(g); setNote(t('suggestSpam'), 'err'); return; }
+      if (now - suggestReadyAt < 1500) { suggestStrike(g); setNote(t('suggestSpam'), 'err'); return; }
+
+      const spam = suggestSpamReason(text);
+      if (spam === 'short') { setNote(t('suggestShort'), 'err'); return; }
+      if (spam === 'long') { setNote(t('suggestLong'), 'err'); return; }
+      if (spam === 'spam') { suggestStrike(g); setNote(t('suggestSpam'), 'err'); return; }
+
+      if (g.blockedUntil && now < g.blockedUntil) {
+        setNote(t('suggestSpam'), 'err');
+        return;
+      }
+      if (g.lastSentAt && now - g.lastSentAt < 60000) {
+        const wait = Math.ceil((60000 - (now - g.lastSentAt)) / 1000);
+        setNote(t('suggestRate', { s: wait }), 'err');
+        return;
+      }
+      if (g.lastText === text && g.lastTextAt && now - g.lastTextAt < 10 * 60 * 1000) {
+        suggestStrike(g);
+        setNote(t('suggestSpam'), 'err');
+        return;
+      }
+
+      send.disabled = true;
+      const old = send.textContent;
+      send.textContent = t('suggestSending');
+      setNote('', '');
+
+      const payload = {
+        username: 'JARANY Suggestions',
+        avatar_url: 'https://jarany.vercel.app/icon-512.png',
+        allowed_mentions: { parse: [] },
+        embeds: [{
+          title: '💡 Yeni Öneri',
+          description: text.slice(0, 3900),
+          color: 0xd8ff3f,
+          fields: [
+            { name: 'Dil', value: String(state.lang || 'tr').toUpperCase(), inline: true },
+            { name: 'Sayfa', value: location.href.slice(0, 300), inline: false }
+          ],
+          footer: { text: 'JARANY · ' + new Date().toLocaleString('tr-TR') }
+        }]
+      };
+
+      try {
+        const res = await fetch(SUGGEST_WEBHOOK + '?wait=true', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const next = readSuggestGuard();
+        next.lastSentAt = now;
+        next.lastText = text;
+        next.lastTextAt = now;
+        next.strikes = 0;
+        next.blockedUntil = 0;
+        writeSuggestGuard(next);
+        input.value = '';
+        updateCount();
+        setNote(t('suggestOk'), 'ok');
+        playSfx('success');
+      } catch (err) {
+        setNote(t('suggestErr'), 'err');
+        playSfx('error');
+      } finally {
+        send.disabled = false;
+        send.textContent = old;
+      }
+    });
+  }
+
   function init() {
     initTheme();
     initLiquid();
+    initCursor();
+    initSfx();
+    initSuggest();
     const topbarEl = document.querySelector('.topbar');
     if (topbarEl) {
       const onScroll = () => topbarEl.classList.toggle('scrolled', window.scrollY > 10);
@@ -1523,6 +1845,11 @@
     if (apiBtn) apiBtn.addEventListener('click', async () => {
       const note = $('#apiNote');
       note.classList.add('hidden'); note.classList.remove('ok','err');
+      if (!allowAction('api-test', 1200)) {
+        note.textContent = t('floodWait');
+        note.classList.add('err'); note.classList.remove('hidden');
+        return;
+      }
       const lim = checkApiLimit();
       if (!lim.ok) { note.textContent = (t('apiLimit')||'API limit reached') + (lim.limit?` (${lim.limit}/min)`:''); note.classList.add('err'); note.classList.remove('hidden'); return; }
       try {
