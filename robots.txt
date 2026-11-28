@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Admin panel should not be indexed
+Disallow: /asasa/
+
+# Static API payload is public, keep it crawlable
+Allow: /api/
+
+Sitemap: https://jarany.vercel.app/sitemap.xml

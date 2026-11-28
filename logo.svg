@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="JARANY">
+  <defs>
+    <linearGradient id="brandGrad" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d8ff3f" stop-opacity="1"/>
+      <stop offset="0.55" stop-color="#b9e62f" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#7f9f1f" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="brandSheen" x1="10" y1="8" x2="34" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="#050505"/>
+  <rect x="1.25" y="1.25" width="45.5" height="45.5" rx="14.5" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+  <path d="M30.5 11.5v16.8a8.9 8.9 0 0 1-17.8 0" fill="none" stroke="url(#brandGrad)" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M30.5 11.5v9.2" fill="none" stroke="url(#brandSheen)" stroke-width="2.1" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="35.2" cy="13.8" r="3.6" fill="#d8ff3f"/>
+  <circle cx="35.2" cy="13.8" r="6.4" fill="none" stroke="#d8ff3f" stroke-opacity="0.28" stroke-width="1"/>
+  <path d="M11 39.5h26" stroke="#d8ff3f" stroke-opacity="0.24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M38.5 30.5l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#d8ff3f" opacity="0.7"/>
+</svg>
