@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARANY - Java Analyzer</title>
+  <meta name="description" content="JARANY - Java dosyalarını analiz edin, şüpheli davranışları tespit edin.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-name">JARANY</span>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="tr" aria-pressed="true">
+        <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#E30A17"/><polygon fill="#fff" points="15.5,10 19.8,11.4 17.15,7.8 17.15,12.2 19.8,8.6"/></svg>
+        <span>TR</span>
+      </button>
+      <button class="lang-btn" data-lang="en" aria-pressed="false">
+        <svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+        <span>EN</span>
+      </button>
+      <button class="lang-btn" data-lang="ru" aria-pressed="false">
+        <svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1.333" y="0.667" fill="#0039A6"/><rect width="3" height="0.667" y="1.333" fill="#D52B1E"/></svg>
+        <span>RU</span>
+      </button>
+      <div class="lang-indicator" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow" data-i18n="eyebrow">JAVA GÜVENLİK ANALİZİ</p>
+      <h1 class="title">
+        <span class="title-text">JARANY</span>
+        <span class="title-glow" aria-hidden="true"></span>
+        <span class="title-sparkle" aria-hidden="true"></span>
+      </h1>
+      <p class="subtitle" data-i18n="subtitle">Java dosyası yüklendiğinde neler yaptığını analiz eder. Şüpheli ağ bağlantılarını, webhook'ları, dosya işlemlerini ve tehlikeli çağrıları tespit eder.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#analyzer" data-i18n="ctaAnalyze">Analiz Et</a>
+        <a class="btn btn-ghost" href="#features" data-i18n="ctaFeatures">Özellikler</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-value" data-i18n="stat1Val">Statik</span>
+          <span class="stat-label" data-i18n="stat1Label">Analiz</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" data-i18n="stat2Val">Yerel</span>
+          <span class="stat-label" data-i18n="stat2Label">Tarayıcıda Çalışır</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" data-i18n="stat3Val">Hızlı</span>
+          <span class="stat-label" data-i18n="stat3Label">Rapor</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="featuresEyebrow">NE TESPİT EDER?</p>
+        <h2 data-i18n="featuresTitle">Yükleme anında davranış görünürlüğü</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="3"/></svg>
+          </div>
+          <h3 data-i18n="f1Title">Ağ Bağlantıları</h3>
+          <p data-i18n="f1Desc">URL'ler, IP adresleri, soket bağlantıları ve HTTP istekleri taranır.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.07 0l3.54-3.54a5 5 0 1 0-7.07-7.07L11.5 4.43"/><path d="M14 11a5 5 0 0 0-7.07 0L3.39 14.54a5 5 0 1 0 7.07 7.07L12.5 19.57"/></svg>
+          </div>
+          <h3 data-i18n="f2Title">Webhook Tespiti</h3>
+          <p data-i18n="f2Desc">Discord, Slack ve genel webhook endpoint'leri bulunur ve raporlanır.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+          </div>
+          <h3 data-i18n="f3Title">Dosya İşlemleri</h3>
+          <p data-i18n="f3Desc">Dosya okuma, yazma, silme ve geçici dizin kullanımı izleri yakalanır.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l9 4.5v11L12 22l-9-4.5v-11L12 2z"/><path d="M12 8v5l3 3"/></svg>
+          </div>
+          <h3 data-i18n="f4Title">Tehlikeli Çağrılar</h3>
+          <p data-i18n="f4Desc">Runtime.exec, ProcessBuilder, reflection ve dinamik yükleme tespit edilir.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="analyzer" id="analyzer">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="analyzerEyebrow">ANALİZ MOTORU</p>
+        <h2 data-i18n="analyzerTitle">JAR dosyanızı bırakın</h2>
+        <p class="section-desc" data-i18n="analyzerDesc">Dosya tarayıcınızda yerel olarak analiz edilir. Sunucuya yüklenmez.</p>
+      </div>
+
+      <div class="analyzer-shell">
+        <div class="history-panel" id="historyPanel">
+          <div class="history-head">
+            <span data-i18n="historyTitle">Son Analizler</span>
+            <button class="history-clear" id="clearHistory" type="button" data-i18n="historyClear">Temizle</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload JAR">
+          <input type="file" id="fileInput" accept=".jar,.zip,.class" hidden>
+          <div class="dropzone-idle" id="dropzoneIdle">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            </div>
+            <p class="drop-title" data-i18n="dropTitle">.jar dosyasını sürükleyip bırakın</p>
+            <p class="drop-sub" data-i18n="dropSub">veya dosya seçmek için tıklayın</p>
+            <span class="drop-badge">.JAR .ZIP .CLASS</span>
+          </div>
+          <div class="dropzone-active hidden" id="dropzoneActive">
+            <div class="spinner"></div>
+            <p data-i18n="analyzing">Analiz ediliyor...</p>
+            <p class="drop-file" id="activeFileName"></p>
+          </div>
+        </div>
+
+        <div class="report hidden" id="report">
+          <div class="report-header">
+            <div class="report-title-wrap">
+              <div class="file-logo" id="fileLogo" aria-hidden="true">JAR</div>
+              <div>
+                <p class="report-eyebrow" data-i18n="reportEyebrow">ANALİZ RAPORU</p>
+                <h3 class="report-name" id="reportName">-</h3>
+                <p class="report-meta" id="reportMeta">-</p>
+              </div>
+            </div>
+            <div class="risk-badge" id="riskBadge">-</div>
+          </div>
+
+          <div class="report-tabs" id="reportTabs" role="tablist" aria-label="Report tabs">
+            <button class="rtab active" data-tab="overview" role="tab" aria-selected="true" data-i18n="tabOverview">Özet</button>
+            <button class="rtab" data-tab="files" role="tab" aria-selected="false" data-i18n="tabFiles">Dosyalar</button>
+            <button class="rtab" data-tab="indicators" role="tab" aria-selected="false" data-i18n="tabIndicators">Göstergeler</button>
+            <button class="rtab" data-tab="apis" role="tab" aria-selected="false" data-i18n="tabApis">API'ler</button>
+            <button class="rtab" data-tab="behavior" role="tab" aria-selected="false" data-i18n="tabBehavior">Davranışlar</button>
+          </div>
+
+          <div class="rtab-panel" id="tab-overview">
+            <div class="summary-grid" id="summaryGrid"></div>
+            <div class="overview-note" id="overviewNote"></div>
+          </div>
+          <div class="rtab-panel hidden" id="tab-files">
+            <div class="files-wrap">
+              <div class="files-head"><span data-i18n="filesTitle">Arşiv İçeriği</span><span class="files-count" id="filesCount"></span></div>
+              <ul class="file-list" id="fileList"></ul>
+            </div>
+          </div>
+          <div class="rtab-panel hidden" id="tab-indicators">
+            <div class="findings" id="findings-indicators"></div>
+          </div>
+          <div class="rtab-panel hidden" id="tab-apis">
+            <div class="findings" id="findings-apis"></div>
+          </div>
+          <div class="rtab-panel hidden" id="tab-behavior">
+            <div class="findings" id="findings-behavior"></div>
+          </div>
+
+          <div class="report-actions">
+            <button class="btn btn-ghost" id="shareBtn" data-i18n="shareReport">Analizi Paylaş</button>
+            <button class="btn btn-ghost" id="resetBtn" data-i18n="newAnalysis">Yeni Analiz</button>
+          </div>
+          <p class="share-note hidden" id="shareNote"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-left">
+      <span class="dev-label" data-i18n="devBy">developed by</span>
+      <button class="dev-name dev-link" id="openBio" type="button">syvex</button>
+    </div>
+    <div class="footer-right">
+      <span>JARANY &copy; 2026</span>
+    </div>
+  </footer>
+
+  <div class="bio-overlay hidden" id="bioOverlay" aria-hidden="true">
+    <div class="bio-backdrop" id="bioBackdrop"></div>
+    <div class="bio-card" role="dialog" aria-modal="true" aria-label="syvex bio">
+      <button class="bio-close" id="closeBio" type="button" aria-label="Close">×</button>
+      <div class="bio-banner"></div>
+      <div class="bio-body">
+        <div class="bio-avatar">S</div>
+        <h2 class="bio-name">syvex</h2>
+        <p class="bio-role">I'm developer</p>
+        <p class="bio-desc">Building tools, web experiences and analysis interfaces.</p>
+        <div class="bio-clock">
+          <span class="bio-clock-label">TR</span>
+          <span class="bio-clock-time" id="bioClock">--:--:--</span>
+        </div>
+        <div class="bio-song">
+          <div class="bio-song-head">
+            <span class="bio-song-title">Now Playing</span>
+            <a class="bio-song-link" href="https://www.youtube.com/watch?v=gAK2c7V9MnQ&t=20s" target="_blank" rel="noopener noreferrer">YouTube</a>
+          </div>
+          <div class="bio-song-frame">
+            <iframe id="bioYT" src="" title="YouTube player" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <p class="bio-lyrics">♪ müzik & vibe — JARANY bio</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
