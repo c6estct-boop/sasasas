@@ -1,0 +1,28 @@
+{
+  "name": "JARANY API",
+  "version": "v10",
+  "endpoint": "/api/v10/api",
+  "status": "active",
+  "auth": "none",
+  "limits": {
+    "scan_per_hour": 20,
+    "max_file_mb": 500,
+    "api_requests_per_minute": 60
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v10/api",
+      "description": "Returns API information and limits"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v10/scan",
+      "description": "Static demo schema - client-side scan in JARANY UI",
+      "body": {
+        "fileName": "example.jar",
+        "fileBase64": "..."
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARANY Admin</title>
+  <style>
+    :root{--bg:#070707;--card:#111;--line:rgba(255,255,255,.1);--text:#f2f2f0;--muted:#9a9a95;--accent:#d8ff3f;--danger:#ff5c5c;}
+    *{box-sizing:border-box;margin:0;padding:0} body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px}
+    .wrap{max-width:900px;margin:0 auto}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+    h1{font-size:1.5rem;margin-bottom:4px} p{color:var(--muted)} .muted{color:var(--muted);font-size:.9rem}
+    label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px} input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0b0b0b;color:var(--text)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:#181818;color:var(--text);cursor:pointer;font-weight:600}
+    button.primary{background:var(--accent);color:#111;border-color:transparent} button.danger{color:#fff;background:#2a1111;border-color:rgba(255,92,92,.3)}
+    .hidden{display:none!important} .note{margin-top:12px;font-size:.9rem;color:var(--muted)} .ok{color:#7dffad} .err{color:var(--danger)}
+    table{width:100%;border-collapse:collapse;margin-top:12px} th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:.92rem} th{color:var(--muted);font-weight:500}
+    code{font-family:ui-monospace,SFMono-Regular,monospace;background:#0b0b0b;padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="gate">
+      <h1>JARANY Admin</h1>
+      <p class="muted">Gizli admin paneli. Devam etmek için şifre gir.</p>
+      <div style="margin-top:14px;max-width:320px">
+        <label for="pw">Şifre</label>
+        <input id="pw" type="password" placeholder="Admin şifresi">
+        <div class="row"><button class="primary" id="loginBtn">Giriş</button></div>
+        <div class="note" id="gateNote"></div>
+      </div>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="card">
+        <h1>Admin Panel</h1>
+        <p class="muted">Tarama ve API limitlerini buradan yönetirsin. Limitler bu tarayıcıda <code>localStorage</code> ile uygulanır (statik site).</p>
+        <div class="row"><button id="logoutBtn">Çıkış</button><button class="danger" id="resetBtn">Varsayılana dön</button></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.1rem;margin-bottom:4px">Limitler</h2>
+        <p class="muted">0 veya boş değer sınırsız anlamına gelmez; net bir sınır gir.</p>
+        <div class="grid">
+          <div><label for="scanPerHour">Saatlik tarama limiti</label><input id="scanPerHour" type="number" min="1" step="1"></div>
+          <div><label for="apiPerMinute">Dakikalık API limiti</label><input id="apiPerMinute" type="number" min="1" step="1"></div>
+          <div><label for="maxFileMb">Maks. dosya boyutu (MB)</label><input id="maxFileMb" type="number" min="1" step="1"></div>
+          <div><label for="maxShareMb">Maks. paylaşım raporu (KB, local)</label><input id="maxShareMb" type="number" min="1" step="1"></div>
+        </div>
+        <div class="row"><button class="primary" id="saveBtn">Kaydet</button></div>
+        <div class="note" id="saveNote"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.1rem;margin-bottom:4px">Kullanım</h2>
+        <p class="muted">Sayaçlar localStorage'dadır; admin buradan sıfırlayabilir.</p>
+        <table>
+          <thead><tr><th>Alan</th><th>Değer</th></tr></thead>
+          <tbody id="usageBody"></tbody>
+        </table>
+        <div class="row"><button id="clearUsageBtn">Kullanımı sıfırla</button></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.1rem;margin-bottom:4px">API</h2>
+        <p class="muted">Statik endpoint: <code>/api/v10/api</code> (aynı içerik: <code>/api/v10/api.json</code>)</p>
+        <div class="note">Bu proje statik olduğu için gerçek backend rate-limit yoktur; limitler tarayıcı tarafında uygulanır.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const PASS = 'syvex';
+  const LIMITS_KEY = 'jarany_admin_limits_v1';
+  const USAGE_KEY = 'jarany_usage_v1';
+  const defaults = { scanPerHour: 20, apiPerMinute: 60, maxFileMb: 500, maxShareKb: 512 };
+  const $ = (s) => document.querySelector(s);
+  const gate = $('#gate'), panel = $('#panel'), gateNote = $('#gateNote'), saveNote = $('#saveNote');
+
+  function loadLimits(){ try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(LIMITS_KEY)||'{}')); } catch { return {...defaults}; } }
+  function saveLimits(v){ localStorage.setItem(LIMITS_KEY, JSON.stringify(v)); }
+  function loadUsage(){ try { return JSON.parse(localStorage.getItem(USAGE_KEY)||'{}'); } catch { return {}; } }
+  function saveUsage(v){ localStorage.setItem(USAGE_KEY, JSON.stringify(v)); }
+
+  function render(){
+    const l = loadLimits();
+    $('#scanPerHour').value = l.scanPerHour;
+    $('#apiPerMinute').value = l.apiPerMinute;
+    $('#maxFileMb').value = l.maxFileMb;
+    $('#maxShareMb').value = l.maxShareKb;
+    const u = loadUsage();
+    const rows = [
+      ['scanCountHour', u.scanCountHour||0],
+      ['scanHourStart', u.scanHourStart ? new Date(u.scanHourStart).toLocaleString() : '-'],
+      ['apiCountMinute', u.apiCountMinute||0],
+      ['apiMinuteStart', u.apiMinuteStart ? new Date(u.apiMinuteStart).toLocaleString() : '-'],
+    ];
+    $('#usageBody').innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  }
+
+  function showPanel(){ gate.classList.add('hidden'); panel.classList.remove('hidden'); render(); }
+
+  if (sessionStorage.getItem('jarany_admin_ok') === '1') showPanel();
+
+  $('#loginBtn').addEventListener('click', () => {
+    if ($('#pw').value === PASS) { sessionStorage.setItem('jarany_admin_ok','1'); gateNote.textContent=''; showPanel(); }
+    else { gateNote.textContent='Hatalı şifre.'; gateNote.className='note err'; }
+  });
+  $('#logoutBtn').addEventListener('click', () => { sessionStorage.removeItem('jarany_admin_ok'); panel.classList.add('hidden'); gate.classList.remove('hidden'); $('#pw').value=''; });
+  $('#saveBtn').addEventListener('click', () => {
+    const v = {
+      scanPerHour: Math.max(1, parseInt($('#scanPerHour').value||defaults.scanPerHour,10)),
+      apiPerMinute: Math.max(1, parseInt($('#apiPerMinute').value||defaults.apiPerMinute,10)),
+      maxFileMb: Math.max(1, parseInt($('#maxFileMb').value||defaults.maxFileMb,10)),
+      maxShareKb: Math.max(1, parseInt($('#maxShareMb').value||defaults.maxShareKb,10)),
+    };
+    saveLimits(v);
+    saveNote.textContent = 'Kaydedildi.'; saveNote.className='note ok';
+    render();
+  });
+  $('#resetBtn').addEventListener('click', () => { saveLimits(defaults); saveNote.textContent='Varsayılanlar yüklendi.'; saveNote.className='note ok'; render(); });
+  $('#clearUsageBtn').addEventListener('click', () => { saveUsage({}); saveNote.textContent='Kullanım sıfırlandı.'; saveNote.className='note ok'; render(); });
+})();
+</script>
+</body>
+</html>
