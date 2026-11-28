@@ -1137,3 +1137,59 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
   filter: blur(10px);
 }
+
+/* Premium polish */
+.section-head h2 { background: linear-gradient(180deg, #fff 30%, #9a9a9a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.feature-card { backdrop-filter: blur(6px); }
+.feature-card:hover .feature-icon { border-color: rgba(255,255,255,0.35); box-shadow: 0 0 24px rgba(255,255,255,0.06); }
+.analyzer-shell { position: relative; }
+.analyzer-shell::before {
+  content: ''; position: absolute; inset: -1px; border-radius: 28px; padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent 30%, transparent 70%, rgba(255,255,255,0.05));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+}
+.report { backdrop-filter: blur(8px); }
+.report-tabs { position: sticky; top: 76px; background: rgba(12,12,12,0.85); backdrop-filter: blur(8px); z-index: 5; padding-top: 4px; margin-top: -4px; }
+@media (max-width: 720px) { .report-tabs { top: 70px; } }
+.summary-card { transition: transform .25s ease, border-color .25s ease; }
+.summary-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.14); }
+.file-item:hover { background: rgba(255,255,255,0.02); }
+.btn { will-change: transform; }
+.hero-stats .stat { transition: background .3s ease; }
+.hero-stats .stat:hover .stat-value { color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.15); }
+
+/* Promo */
+.promo { position: relative; }
+.promo-frame {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  border-radius: 24px;
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 30px 100px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03) inset;
+  overflow: hidden;
+}
+.promo-glow {
+  position: absolute; inset: -20%; pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.12), transparent 55%);
+  filter: blur(10px);
+}
+.promo-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: #000;
+  outline: none;
+}
+.promo-frame::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: 24px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent 30%, transparent 70%, rgba(255,255,255,0.06));
+  mix-blend-mode: screen; opacity: 0.35;
+}

@@ -7,6 +7,10 @@
       subtitle: 'Java dosyası yüklendiğinde neler yaptığını analiz eder. Şüpheli ağ bağlantılarını, webhook\'ları, dosya işlemlerini ve tehlikeli çağrıları tespit eder.',
       ctaAnalyze: 'Analiz Et',
       ctaFeatures: 'Özellikler',
+      demoReport: 'Demo Rapor',
+      promoEyebrow: 'TANITIM',
+      promoTitle: 'JARANY\'yi aksiyonda gör',
+      promoDesc: 'Hızlı bir bakış: yükle, tara, riskleri gör.',
       stat1Val: 'Statik', stat1Label: 'Analiz',
       stat2Val: 'Yerel', stat2Label: 'Tarayıcıda Çalışır',
       stat3Val: 'Hızlı', stat3Label: 'Rapor',
@@ -29,6 +33,7 @@
       reportEyebrow: 'ANALİZ RAPORU',
       newAnalysis: 'Yeni Analiz',
       shareReport: 'Analizi Paylaş',
+      exportJson: 'JSON İndir',
       shareCopied: 'Paylaşım bağlantısı kopyalandı.',
       shareOpened: 'Paylaşım sayfası yeni sekmede açıldı.',
       shareError: 'Paylaşım bağlantısı oluşturulamadı.',
@@ -72,6 +77,10 @@
       subtitle: 'Analyzes what a Java file does when loaded. Detects suspicious network connections, webhooks, file operations, and dangerous calls.',
       ctaAnalyze: 'Analyze',
       ctaFeatures: 'Features',
+      demoReport: 'Demo Report',
+      promoEyebrow: 'PROMO',
+      promoTitle: 'See JARANY in action',
+      promoDesc: 'A quick look: drop, scan, see risks instantly.',
       stat1Val: 'Static', stat1Label: 'Analysis',
       stat2Val: 'Local', stat2Label: 'Runs in Browser',
       stat3Val: 'Fast', stat3Label: 'Report',
@@ -94,6 +103,7 @@
       reportEyebrow: 'ANALYSIS REPORT',
       newAnalysis: 'New Analysis',
       shareReport: 'Share Analysis',
+      exportJson: 'Download JSON',
       shareCopied: 'Share link copied to clipboard.',
       shareOpened: 'Share page opened in a new tab.',
       shareError: 'Could not create share link.',
@@ -137,6 +147,10 @@
       subtitle: 'Анализирует, что делает Java-файл при загрузке. Обнаруживает подозрительные сетевые подключения, вебхуки, файловые операции и опасные вызовы.',
       ctaAnalyze: 'Анализировать',
       ctaFeatures: 'Возможности',
+      demoReport: 'Демо отчёт',
+      promoEyebrow: 'ПРОМО',
+      promoTitle: 'JARANY в действии',
+      promoDesc: 'Быстрый взгляд: загрузите, просканируйте, увидьте риски.',
       stat1Val: 'Статический', stat1Label: 'Анализ',
       stat2Val: 'Локально', stat2Label: 'Работает в браузере',
       stat3Val: 'Быстрый', stat3Label: 'Отчёт',
@@ -159,6 +173,7 @@
       reportEyebrow: 'ОТЧЁТ АНАЛИЗА',
       newAnalysis: 'Новый анализ',
       shareReport: 'Поделиться анализом',
+      exportJson: 'Скачать JSON',
       shareCopied: 'Ссылка для обмена скопирована.',
       shareOpened: 'Страница отчёта открыта в новой вкладке.',
       shareError: 'Не удалось создать ссылку для обмена.',
@@ -856,7 +871,52 @@
     });
 
     $$('.rtab').forEach(btn => btn.addEventListener('click', () => switchReportTab(btn.dataset.tab)));
+    const demoBtn = $('#demoBtn');
+    if (demoBtn) demoBtn.addEventListener('click', () => {
+      const report = {
+        fileName: 'suspicious-plugin.jar',
+        size: 248120,
+        fileCount: 42,
+        total: 9,
+        netCount: 4,
+        webhookCount: 1,
+        risk: 'critical',
+        ms: 37,
+        fileEntries: [
+          { name: 'plugin.yml', size: 420, dir: false },
+          { name: 'com/example/Main.class', size: 4821, dir: false },
+          { name: 'com/example/Loader.class', size: 9210, dir: false },
+          { name: 'com/example/utils/Http.class', size: 3312, dir: false },
+          { name: 'META-INF/MANIFEST.MF', size: 120, dir: false }
+        ],
+        findings: {
+          webhooks: [{ label: 'Discord Webhook', value: 'https://discord.com/api/webhooks/123456789012345678/abcdEFGHijklMNOP', source: 'com/example/utils/Http.class', severity: 'critical' }],
+          urls: [{ label: 'URL', value: 'https://example-update.site/api/check', source: 'com/example/Main.class', severity: 'medium' }],
+          network: [{ label: 'java.net.URL / HttpURLConnection', value: 'openConnection', source: 'com/example/utils/Http.class', severity: 'high' }, { label: 'java.net.Socket', value: 'java.net.Socket', source: 'com/example/Loader.class', severity: 'high' }],
+          exec: [{ label: 'Runtime.exec', value: 'Runtime.getRuntime().exec', source: 'com/example/Loader.class', severity: 'critical' }],
+          file: [{ label: 'File write/delete', value: 'FileOutputStream', source: 'com/example/Loader.class', severity: 'medium' }],
+          reflection: [{ label: 'ClassLoader / dynamic load', value: 'URLClassLoader', source: 'com/example/Loader.class', severity: 'high' }],
+          obfuscation: [{ label: 'Base64 decode', value: 'Base64.getDecoder', source: 'com/example/Loader.class', severity: 'medium' }],
+          crypto: [],
+          keywords: [{ label: 'Suspicious keyword', value: 'killaura', source: 'com/example/Main.class', severity: 'high' }]
+        }
+      };
+      renderReport(report);
+      saveReportToHistory(report);
+      document.getElementById('analyzer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     $('#shareBtn').addEventListener('click', shareReport);
+    const exportBtn = $('#exportBtn');
+    if (exportBtn) exportBtn.addEventListener('click', () => {
+      const r = window.__lastReport;
+      if (!r) return;
+      const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (r.fileName || 'jarany-report').replace(/[^a-zA-Z0-9._-]+/g, '_') + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
 
     $('#resetBtn').addEventListener('click', () => {
       $('#report').classList.add('hidden');
@@ -894,7 +954,7 @@
     $('#bioBackdrop').addEventListener('click', closeBio);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bioOverlay.classList.contains('hidden')) closeBio(); });
 
-    const revealTargets = $$('.feature-card, .analyzer-shell, .section-head, .history-panel, .hero-stats .stat');
+    const revealTargets = $$('.feature-card, .analyzer-shell, .section-head, .history-panel, .hero-stats .stat, .promo-frame');
     revealTargets.forEach(el => el.classList.add('reveal'));
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {

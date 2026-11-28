@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JARANY - Java Analyzer</title>
   <meta name="description" content="JARANY - Java dosyalarını analiz edin, şüpheli davranışları tespit edin.">
+  <meta name="theme-color" content="#050505">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050505'/%3E%3Cpath d='M18 20h28M18 32h28M18 44h18' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -14,7 +16,6 @@
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
-  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
 
   <header class="topbar">
     <div class="brand">
@@ -49,6 +50,7 @@
       <p class="subtitle" data-i18n="subtitle">Java dosyası yüklendiğinde neler yaptığını analiz eder. Şüpheli ağ bağlantılarını, webhook'ları, dosya işlemlerini ve tehlikeli çağrıları tespit eder.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#analyzer" data-i18n="ctaAnalyze">Analiz Et</a>
+        <button class="btn btn-ghost" id="demoBtn" type="button" data-i18n="demoReport">Demo Rapor</button>
         <a class="btn btn-ghost" href="#features" data-i18n="ctaFeatures">Özellikler</a>
       </div>
       <div class="hero-stats">
@@ -64,6 +66,21 @@
           <span class="stat-value" data-i18n="stat3Val">Hızlı</span>
           <span class="stat-label" data-i18n="stat3Label">Rapor</span>
         </div>
+      </div>
+    </section>
+
+    <section class="promo" id="promo">
+      <div class="section-head reveal">
+        <p class="eyebrow" data-i18n="promoEyebrow">TANITIM</p>
+        <h2 data-i18n="promoTitle">JARANY'yi aksiyonda gör</h2>
+        <p class="section-desc" data-i18n="promoDesc">Hızlı bir bakış: yükle, tara, riskleri gör.</p>
+      </div>
+      <div class="promo-frame reveal">
+        <div class="promo-glow" aria-hidden="true"></div>
+        <video class="promo-video" id="promoVideo" controls playsinline preload="metadata" poster="promo-poster.jpg">
+          <source src="jarany-promo.webm" type="video/webm">
+          <source src="jarany-promo.mp4" type="video/mp4">
+        </video>
       </div>
     </section>
 
@@ -179,6 +196,7 @@
 
           <div class="report-actions">
             <button class="btn btn-ghost" id="shareBtn" data-i18n="shareReport">Analizi Paylaş</button>
+            <button class="btn btn-ghost" id="exportBtn" data-i18n="exportJson">JSON İndir</button>
             <button class="btn btn-ghost" id="resetBtn" data-i18n="newAnalysis">Yeni Analiz</button>
           </div>
           <p class="share-note hidden" id="shareNote"></p>
